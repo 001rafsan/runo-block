@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.rafsan.runoblock",
+  "appName": "RUNO Blockpur",
+  "webDir": "app-dist",
+  "android": { "backgroundColor": "#000000", "allowMixedContent": false },
+  "server": { "androidScheme": "https", "url": "https://001rafsan.github.io/runo-block/", "errorPath": "offline.html" }
+}
