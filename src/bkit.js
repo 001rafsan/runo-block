@@ -49,12 +49,27 @@ export function figure(id = 'shark') {
   // s: { v: speed 0..2, air, wet, act: name, a: 0..1 progress, look: up/down, side, roll, t }
   const pose = (dt, s) => {
     const w = s.step, sw = sin(w), k = min(1, s.v); Object.assign(B, { ll: sw * .85 * k, lr: -sw * .85 * k, al: -sw * .8 * k, ar: sw * .7 * k, zl: .07, zr: -.07, yl: 0, yr: 0, tx: .06 * k + (s.v > 1.2 ? .16 : 0), ty: sw * .09 * k, hx: -s.look * .5, hy: 0, ry: abs(cos(w)) * .05 * k + (k < .1 ? sin(s.t * 2.1) * .008 : 0), rx: 0, rz: 0, w: PI * .56 });
-    if (s.air) { B.ll = .55; B.lr = -.35; B.al = -.5; B.zl = .7; B.zr = -.7; B.tx = .1; } if (s.wet) { const q = s.t * 5; B.ll = sin(q) * .5; B.lr = -sin(q) * .5; B.al = -1.4 + sin(q * .6) * .6; B.ar = -1.4 - sin(q * .6) * .6; B.tx = .5; }
+    if (s.air) { B.ll = .55; B.lr = -.35; B.al = -.5; B.zl = .7; B.zr = -.7; B.tx = .1; }
+    if (s.wet) {
+      const swim = min(1, max(0, (s.v - .12) * 2.2)), q = s.t * (4.6 + s.v * 4.5);
+      B.rx = rad(.32, 1.26, swim);
+      B.rz = sin(q) * .22 * swim;
+      B.ry = rad(.08 + sin(q * .7) * .06, .52 + sin(q) * .05, swim);
+      B.tx = rad(.14, .18, swim);
+      B.ty = sin(q) * .24 * swim;
+      B.hx = rad(-.25 - s.look * .45, -1.05 - s.look * .45, swim);
+      B.ll = rad(sin(q * 1.3) * .5, .32 + sin(q * 2) * .62, swim);
+      B.lr = rad(-sin(q * 1.3) * .5, .32 - sin(q * 2) * .62, swim);
+      B.al = rad(-.95 + sin(q) * .45, -2.35 + sin(q) * .95, swim);
+      B.ar = rad(-.95 - sin(q) * .45, -2.35 - sin(q) * .95, swim);
+      B.zl = rad(.65 + cos(q) * .25, .34 + max(0, cos(q)) * .58, swim);
+      B.zr = rad(-.65 - cos(q) * .25, -.34 - max(0, -cos(q)) * .58, swim);
+    }
     const a = s.a, e = t => 1 - (1 - t) ** 3; if (s.act === 'cutR') { const q = e(min(1, a * 1.5)); B.ar = -1.55; B.yr = rad(1.5, -1.15, q); B.ty = rad(.55, -.6, q); B.w = PI * .94; B.tx = .16; B.ll = .4; B.lr = -.4; } else if (s.act === 'cutL') { const q = e(min(1, a * 1.5)); B.ar = -1.5; B.yr = rad(-1.2, 1.25, q); B.ty = rad(-.6, .55, q); B.w = PI * .94; B.tx = .16; B.ll = -.4; B.lr = .4; } else if (s.act === 'chop') { const q = e(min(1, a * 1.5)); B.ar = rad(-3.1, -.5, q); B.al = rad(-2.7, -.6, q); B.yr = -.25; B.yl = .35; B.w = PI * .9; B.tx = rad(-.3, .5, q); B.ry += q < .5 ? .06 : 0; B.ll = .5; B.lr = -.5; }
     else if (s.act === 'stab') { const q = sin(min(1, a * 1.25) * PI); B.ar = -1.5; B.yr = rad(.5, -.2, q); B.ty = rad(.7, -.5, q); B.w = PI * .97; B.tx = .12 + q * .16; B.ll = .5 * q; B.lr = -.6 * q; } else if (s.act === 'mine') { const q = (s.t * 3.2) % 1; B.ar = rad(-2.7, -.7, q < .6 ? e(q / .6) : 1 - (q - .6) / .4); B.w = PI * .78; B.tx = .12; B.ty = -.12; } else if (s.act === 'put') { B.ar = -1.5 + sin(a * PI) * .5; B.w = PI * .8; }
     else if (s.act === 'draw') { B.al = -1.56 - s.look * .9; B.yl = -.35; B.ar = -1.5 - s.look * .9; B.yr = rad(-.5, .5, a); B.ty = -.55; B.hy = .5; T.line.scale.set(1, 1, 1); } else if (s.act === 'aim') { B.al = -1.56 - s.look; B.ar = -1.56 - s.look; B.yl = -.12; B.yr = .12; B.w = PI; B.ar += s.kr * .5; B.al += s.kl * .5; } else if (s.act === 'hurt') { B.tx = -.35; B.hx = .3; B.al = B.ar = -.7; } else if (s.act === 'cheer') { B.al = B.ar = -2.9; B.ry = abs(sin(s.t * 7)) * .22; } else if (s.act === 'wave') { B.ar = -2.7; B.zr = -.25 + sin(s.t * 8) * .3; B.hy = 0; }
     const f = 1 - Math.exp(-dt * (s.act && s.act !== 'mine' ? 34 : 17)); for (const q in A) A[q] += (B[q] - A[q]) * f; legs[0].rotation.x = A.ll; legs[1].rotation.x = A.lr; arms[0].rotation.set(A.al, A.yl, A.zl, 'YXZ'); arms[1].rotation.set(A.ar, A.yr, A.zr, 'YXZ'); torso.rotation.set(A.tx, A.ty, 0); head.rotation.set(A.hx - A.tx * .8, A.hy - A.ty * .8, 0); rig.position.y = A.ry; for (const r of arms) r.hand.rotation.x = A.w;
-    if (s.roll > 0) { rig.rotation.x = (1 - s.roll) * 2 * PI; rig.position.y = .1 + sin(s.roll * PI) * .25; rig.scale.y = 1 - sin(s.roll * PI) * .25; } else { rig.rotation.x = 0; rig.scale.y = 1; } if (tail) tail.rotation.set(-.4 + sin(s.t * 3) * .12, sin(s.t * 4) * .4 * (1 + k), 0);
+    if (s.roll > 0) { rig.rotation.set((1 - s.roll) * 2 * PI, 0, 0); rig.position.y = .1 + sin(s.roll * PI) * .25; rig.scale.y = 1 - sin(s.roll * PI) * .25; } else { rig.rotation.set(A.rx, 0, A.rz); rig.scale.y = 1; } if (tail) tail.rotation.set(-.4 + sin(s.t * 3) * .12, sin(s.t * 4) * .4 * (1 + k), 0);
   }; hold('sword'); g.traverse(o => { o.frustumCulled = false; });
   return { g, rig, m, T, arms, torso, head, hold, pose, get held() { return held; }, tip(v) { const t = T[held]; if (!t) return g.getWorldPosition(v); return t.localToWorld(v.set(0, .85, 0)); } };
 }
