@@ -8,6 +8,9 @@ A 3D block world that opens straight from the menu, and a board game version of 
   beat the guards of three places, bring back three shards of light, wake the portal and walk through it.
 - **Purple Isles**: islands in the dark under a ringed planet. Break three crystals, the shield falls, and the keeper wakes.
 - **Free Build**: the valley with every block in hand and flying; what you build stays on your device.
+- **Placing blocks** works everywhere: nine places at the bottom, a bag with 52 kinds of blocks (`E`), right click puts a block where
+  the white ghost shows, left click breaks, middle click takes the kind you look at, `Z` undoes. In the valley new blocks are made
+  from what you gather. On phones a tap places and a long press breaks. `V` switches between your own eyes and the view from behind.
 - Sword (three blows), dagger (strong from behind), bow, twin pistols, pick and blocks. Dodge with Q. Phones get a stick and buttons.
 
 Everything in the worlds is made in code: the block pictures (`src/btex.js`), the land (`src/bgen.js`), the light through the
